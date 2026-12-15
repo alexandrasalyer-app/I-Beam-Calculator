@@ -7,11 +7,15 @@ st.title("I-Beam Maximum Stress & Strain Analyzer")
 st.markdown("Educational tool for analyzing bending stress and strain in symmetric I-beams.")
 
 # Sidebar inputs
-st.sidebar.header("Beam Dimensions (mm)")
-h = st.sidebar.number_input("Overall depth h", value=300.0, min_value=10.0, step=1.0)
+st.sidebar.header("I-Beam Dimensions (mm)")
 b = st.sidebar.number_input("Flange width b", value=150.0, min_value=10.0, step=1.0)
-tf = st.sidebar.number_input("Flange thickness tf", value=12.0, min_value=1.0, step=0.5)
-tw = st.sidebar.number_input("Web thickness tw", value=8.0, min_value=1.0, step=0.5)
+tf = st.sidebar.number_input("Flange height / thickness tf", value=12.0, min_value=1.0, step=0.5)
+tw = st.sidebar.number_input("Web width / thickness tw", value=8.0, min_value=1.0, step=0.5)
+hw = st.sidebar.number_input("Web height hw", value=276.0, min_value=10.0, step=1.0)
+
+# Overall depth is calculated from the above
+h = hw + 2 * tf
+st.sidebar.write(f"**Overall depth h** = {h:.1f} mm")
 
 st.sidebar.header("Material")
 materials = {
