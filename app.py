@@ -1,0 +1,88 @@
+import streamlit as st
+import numpy as np
+import plotly.graph_objects as go
+
+st.set_page_config(page_title="I-Beam Stress & Strain Analyzer", layout="wide")
+st.title("I-Beam Maximum Stress & Strain Analyzer")
+st.markdown("Educational tool for analyzing bending stress and strain in symmetric I-beams.")
+
+# Sidebar inputs
+st.sidebar.header("Beam Dimensions (mm)")
+h = st.sidebar.number_input("Overall depth h", value=300.0, min_value=10.0, step=1.0)
+b = st.sidebar.number_input("Flange width b", value=150.0, min_value=10.0, step=1.0)
+tf = st.sidebar.number_input("Flange thickness tf", value=12.0, min_value=1.0, step=0.5)
+tw = st.sidebar.number_input("Web thickness tw", value=8.0, min_value=1.0, step=0.5)
+
+st.sidebar.header("Material")
+materials = {
+    "A36 Steel": {"Fy": 250, "E": 200000},      # MPa
+    "A992 Steel": {"Fy": 345, "E": 200000},
+    "6061-T6 Aluminum": {"Fy": 276, "E": 69000},
+    "Custom": {"Fy": 250, "E": 200000}
+}
+mat_name = st.sidebar.selectbox("Select material", list(materials.keys()))
+Fy = st.sidebar.number_input("Yield strength Fy (MPa)", value=materials[mat_name]["Fy"], step=1.0)
+E = st.sidebar.number_input("Modulus of elasticity E (MPa)", value=materials[mat_name]["E"], step=100.0)
+
+st.sidebar.header("Loading")
+M = st.sidebar.number_input("Applied bending moment M (kN·m)", value=50.0, min_value=0.0, step=1.0)
+allowable_factor = st.sidebar.slider("Allowable stress factor (e.g. 0.6 for ASD)", 0.4, 1.0, 0.60, 0.01)
+
+# Calculations
+A = 2 * b * tf + (h - 2 * tf) * tw                          # mm²
+I = (b * h**3 - (b - tw) * (h - 2 * tf)**3) / 12            # mm⁴
+c = h / 2
+S = I / c                                                   # mm³
+M_Nmm = M * 1e6                                             # convert kN·m to N·mm
+sigma_max = M_Nmm / S if S > 0 else 0                       # MPa
+strain = sigma_max / E if E > 0 else 0
+sigma_allow = allowable_factor * Fy
+M_allow = (sigma_allow * S) / 1e6                           # kN·m
+FoS = sigma_allow / sigma_max if sigma_max > 0 else float("inf")
+
+# Results
+col1, col2, col3, col4 = st.columns(4)
+col1.metric("Max Stress σ", f"{sigma_max:.1f} MPa")
+col2.metric("Strain ε", f"{strain:.6f}")
+col3.metric("Allowable Stress", f"{sigma_allow:.1f} MPa")
+col4.metric("Factor of Safety", f"{FoS:.2f}")
+
+st.subheader("Section Properties")
+st.write(f"**Area A** = {A:.0f} mm²")
+st.write(f"**Moment of Inertia I** = {I:.2e} mm⁴")
+st.write(f"**Section Modulus S** = {S:.2e} mm³")
+st.write(f"**Max allowable moment** = {M_allow:.1f} kN·m")
+
+# Graphics
+st.subheader("Cross-Section & Stress Distribution")
+
+# Cross-section plot
+fig_section = go.Figure()
+# Outer outline
+x_outer = [0, b, b, 0, 0]
+y_outer = [0, 0, h, h, 0]
+fig_section.add_trace(go.Scatter(x=x_outer, y=y_outer, fill="toself", fillcolor="lightblue",
+                                 line=dict(color="black"), name="Flanges"))
+# Web
+web_x = [(b - tw)/2, (b + tw)/2, (b + tw)/2, (b - tw)/2, (b - tw)/2]
+web_y = [tf, tf, h - tf, h - tf, tf]
+fig_section.add_trace(go.Scatter(x=web_x, y=web_y, fill="toself", fillcolor="lightgray",
+                                 line=dict(color="black"), name="Web"))
+fig_section.update_layout(title="I-Beam Cross-Section", xaxis_title="Width (mm)",
+                          yaxis_title="Depth (mm)", showlegend=False,
+                          width=400, height=500, yaxis=dict(scaleanchor="x", scaleratio=1))
+st.plotly_chart(fig_section, use_container_width=False)
+
+# Stress distribution
+y_vals = np.linspace(0, h, 100)
+stress = sigma_max * (1 - 2 * y_vals / h)   # linear, + at bottom, - at top (convention)
+fig_stress = go.Figure()
+fig_stress.add_trace(go.Scatter(x=stress, y=y_vals, mode="lines", line=dict(color="red", width=3),
+                                name="Bending Stress"))
+fig_stress.add_vline(x=0, line_dash="dash", line_color="gray")
+fig_stress.update_layout(title="Bending Stress Distribution", xaxis_title="Stress (MPa)",
+                         yaxis_title="Height (mm)", width=500, height=500)
+st.plotly_chart(fig_stress, use_container_width=False)
+
+st.info("Positive stress = tension (usually bottom for simply supported beam). "
+        "This is a simplified elastic analysis for educational use.")
