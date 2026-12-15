@@ -56,19 +56,47 @@ st.write(f"**Max allowable moment** = {M_allow:.1f} kN·m")
 # Graphics
 st.subheader("Cross-Section & Stress Distribution")
 
-# Cross-section plot
+# Cross-section plot (proper I shape)
 fig_section = go.Figure()
-x_outer = [0, b, b, 0, 0]
-y_outer = [0, 0, h, h, 0]
-fig_section.add_trace(go.Scatter(x=x_outer, y=y_outer, fill="toself", fillcolor="lightblue",
-                                 line=dict(color="black"), name="Flanges"))
-web_x = [(b - tw)/2, (b + tw)/2, (b + tw)/2, (b - tw)/2, (b - tw)/2]
-web_y = [tf, tf, h - tf, h - tf, tf]
-fig_section.add_trace(go.Scatter(x=web_x, y=web_y, fill="toself", fillcolor="lightgray",
-                                 line=dict(color="black"), name="Web"))
-fig_section.update_layout(title="I-Beam Cross-Section", xaxis_title="Width (mm)",
-                          yaxis_title="Depth (mm)", showlegend=False,
-                          width=400, height=500, yaxis=dict(scaleanchor="x", scaleratio=1))
+
+# Bottom flange
+fig_section.add_trace(go.Scatter(
+    x=[0, b, b, 0, 0],
+    y=[0, 0, tf, tf, 0],
+    fill="toself", fillcolor="steelblue",
+    line=dict(color="black", width=2),
+    name="Bottom flange"
+))
+
+# Top flange
+fig_section.add_trace(go.Scatter(
+    x=[0, b, b, 0, 0],
+    y=[h - tf, h - tf, h, h, h - tf],
+    fill="toself", fillcolor="steelblue",
+    line=dict(color="black", width=2),
+    name="Top flange"
+))
+
+# Web
+fig_section.add_trace(go.Scatter(
+    x=[(b - tw)/2, (b + tw)/2, (b + tw)/2, (b - tw)/2, (b - tw)/2],
+    y=[tf, tf, h - tf, h - tf, tf],
+    fill="toself", fillcolor="lightsteelblue",
+    line=dict(color="black", width=2),
+    name="Web"
+))
+
+fig_section.update_layout(
+    title="I-Beam Cross-Section",
+    xaxis_title="Width (mm)",
+    yaxis_title="Depth (mm)",
+    showlegend=False,
+    width=450,
+    height=550,
+    yaxis=dict(scaleanchor="x", scaleratio=1),
+    xaxis=dict(range=[-10, b + 10]),
+    yaxis_range=[-10, h + 10]
+)
 st.plotly_chart(fig_section, use_container_width=False)
 
 # Stress distribution
