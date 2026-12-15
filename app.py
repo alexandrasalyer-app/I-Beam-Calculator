@@ -15,14 +15,14 @@ tw = st.sidebar.number_input("Web thickness tw", value=8.0, min_value=1.0, step=
 
 st.sidebar.header("Material")
 materials = {
-    "A36 Steel": {"Fy": 250, "E": 200000},      # MPa
-    "A992 Steel": {"Fy": 345, "E": 200000},
-    "6061-T6 Aluminum": {"Fy": 276, "E": 69000},
-    "Custom": {"Fy": 250, "E": 200000}
+    "A36 Steel": {"Fy": 250.0, "E": 200000.0},
+    "A992 Steel": {"Fy": 345.0, "E": 200000.0},
+    "6061-T6 Aluminum": {"Fy": 276.0, "E": 69000.0},
+    "Custom": {"Fy": 250.0, "E": 200000.0}
 }
 mat_name = st.sidebar.selectbox("Select material", list(materials.keys()))
-Fy = st.sidebar.number_input("Yield strength Fy (MPa)", value=materials[mat_name]["Fy"], step=1.0)
-E = st.sidebar.number_input("Modulus of elasticity E (MPa)", value=materials[mat_name]["E"], step=100.0)
+Fy = st.sidebar.number_input("Yield strength Fy (MPa)", value=float(materials[mat_name]["Fy"]), step=1.0)
+E = st.sidebar.number_input("Modulus of elasticity E (MPa)", value=float(materials[mat_name]["E"]), step=100.0)
 
 st.sidebar.header("Loading")
 M = st.sidebar.number_input("Applied bending moment M (kN·m)", value=50.0, min_value=0.0, step=1.0)
@@ -58,12 +58,10 @@ st.subheader("Cross-Section & Stress Distribution")
 
 # Cross-section plot
 fig_section = go.Figure()
-# Outer outline
 x_outer = [0, b, b, 0, 0]
 y_outer = [0, 0, h, h, 0]
 fig_section.add_trace(go.Scatter(x=x_outer, y=y_outer, fill="toself", fillcolor="lightblue",
                                  line=dict(color="black"), name="Flanges"))
-# Web
 web_x = [(b - tw)/2, (b + tw)/2, (b + tw)/2, (b - tw)/2, (b - tw)/2]
 web_y = [tf, tf, h - tf, h - tf, tf]
 fig_section.add_trace(go.Scatter(x=web_x, y=web_y, fill="toself", fillcolor="lightgray",
@@ -75,7 +73,7 @@ st.plotly_chart(fig_section, use_container_width=False)
 
 # Stress distribution
 y_vals = np.linspace(0, h, 100)
-stress = sigma_max * (1 - 2 * y_vals / h)   # linear, + at bottom, - at top (convention)
+stress = sigma_max * (1 - 2 * y_vals / h)
 fig_stress = go.Figure()
 fig_stress.add_trace(go.Scatter(x=stress, y=y_vals, mode="lines", line=dict(color="red", width=3),
                                 name="Bending Stress"))
