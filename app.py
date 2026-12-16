@@ -152,11 +152,7 @@ with st.expander("Allowable stress"):
 with st.expander("Factor of Safety"):
     st.latex(r"\text{FoS} = \frac{\sigma_{\text{allow}}}{\sigma_{\max}}")
     st.write("The factor of safety shows how much stronger the beam is than the applied loading. A value greater than 1.0 means the beam is within the allowable limit.")
-How to add it
-Open your GitHub repository and edit app.py.
-Paste the code above at the very bottom of the file.
-Commit the changes.
-After Streamlit redeploys, you’ll have a “Learn the Formulas” section with expanders. Each one shows the formula in proper math notation plus a short explanation.
+
 
 
 
