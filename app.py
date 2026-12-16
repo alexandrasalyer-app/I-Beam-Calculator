@@ -1,6 +1,6 @@
 import streamlit as st
 import numpy as np
-import plotly.graph_objects as go
+import matplotlib.pyplot as plt
 
 st.set_page_config(page_title="I-Beam Stress & Strain Analyzer", layout="wide")
 st.title("I-Beam Maximum Stress & Strain Analyzer")
@@ -60,59 +60,33 @@ st.write(f"**Max allowable moment** = {M_allow:.1f} kN·m")
 # Graphics
 st.subheader("Cross-Section & Stress Distribution")
 
-# Cross-section plot (proper I shape)
-fig_section = go.Figure()
-
+# Cross-section plot (Matplotlib)
+fig1, ax1 = plt.subplots(figsize=(4, 5))
 # Bottom flange
-fig_section.add_trace(go.Scatter(
-    x=[0, b, b, 0, 0],
-    y=[0, 0, tf, tf, 0],
-    fill="toself", fillcolor="steelblue",
-    line=dict(color="black", width=2),
-    name="Bottom flange"
-))
-
+ax1.fill([0, b, b, 0], [0, 0, tf, tf], color="steelblue", edgecolor="black")
 # Top flange
-fig_section.add_trace(go.Scatter(
-    x=[0, b, b, 0, 0],
-    y=[h - tf, h - tf, h, h, h - tf],
-    fill="toself", fillcolor="steelblue",
-    line=dict(color="black", width=2),
-    name="Top flange"
-))
-
+ax1.fill([0, b, b, 0], [h - tf, h - tf, h, h], color="steelblue", edgecolor="black")
 # Web
-fig_section.add_trace(go.Scatter(
-    x=[(b - tw)/2, (b + tw)/2, (b + tw)/2, (b - tw)/2, (b - tw)/2],
-    y=[tf, tf, h - tf, h - tf, tf],
-    fill="toself", fillcolor="lightsteelblue",
-    line=dict(color="black", width=2),
-    name="Web"
-))
+ax1.fill([(b - tw)/2, (b + tw)/2, (b + tw)/2, (b - tw)/2],
+         [tf, tf, h - tf, h - tf], color="lightsteelblue", edgecolor="black")
+ax1.set_aspect("equal")
+ax1.set_title("I-Beam Cross-Section")
+ax1.set_xlabel("Width (mm)")
+ax1.set_ylabel("Depth (mm)")
+ax1.set_xlim(-10, b + 10)
+ax1.set_ylim(-10, h + 10)
+st.pyplot(fig1)
 
-fig_section.update_layout(
-    title="I-Beam Cross-Section",
-    xaxis_title="Width (mm)",
-    yaxis_title="Depth (mm)",
-    showlegend=False,
-    width=450,
-    height=550,
-    yaxis=dict(scaleanchor="x", scaleratio=1),
-    xaxis=dict(range=[-10, b + 10]),
-    yaxis_range=[-10, h + 10]
-)
-st.plotly_chart(fig_section, use_container_width=False)
-
-# Stress distribution
+# Stress distribution plot (Matplotlib)
+fig2, ax2 = plt.subplots(figsize=(5, 4))
 y_vals = np.linspace(0, h, 100)
 stress = sigma_max * (1 - 2 * y_vals / h)
-fig_stress = go.Figure()
-fig_stress.add_trace(go.Scatter(x=stress, y=y_vals, mode="lines", line=dict(color="red", width=3),
-                                name="Bending Stress"))
-fig_stress.add_vline(x=0, line_dash="dash", line_color="gray")
-fig_stress.update_layout(title="Bending Stress Distribution", xaxis_title="Stress (MPa)",
-                         yaxis_title="Height (mm)", width=500, height=500)
-st.plotly_chart(fig_stress, use_container_width=False)
+ax2.plot(stress, y_vals, color="red", linewidth=2)
+ax2.axvline(0, color="gray", linestyle="--")
+ax2.set_title("Bending Stress Distribution")
+ax2.set_xlabel("Stress (MPa)")
+ax2.set_ylabel("Height (mm)")
+st.pyplot(fig2)
 
 st.info("Positive stress = tension (usually bottom for simply supported beam). "
         "This is a simplified elastic analysis for educational use.")
@@ -152,8 +126,6 @@ with st.expander("Allowable stress"):
 with st.expander("Factor of Safety"):
     st.latex(r"\text{FoS} = \frac{\sigma_{\text{allow}}}{\sigma_{\max}}")
     st.write("The factor of safety shows how much stronger the beam is than the applied loading. A value greater than 1.0 means the beam is within the allowable limit.")
-
-
 
 
 
