@@ -116,3 +116,49 @@ st.plotly_chart(fig_stress, use_container_width=False)
 
 st.info("Positive stress = tension (usually bottom for simply supported beam). "
         "This is a simplified elastic analysis for educational use.")
+
+# --- Learning Features: Formula Flashcards ---
+st.divider()
+st.header("Learn the Formulas")
+
+with st.expander("Area of the I-beam"):
+    st.latex(r"A = 2 b t_f + h_w t_w")
+    st.write("The total cross-sectional area is the area of the two flanges plus the area of the web.")
+
+with st.expander("Moment of Inertia (parallel-axis method)"):
+    st.latex(r"I = I_{\text{web}} + 2\, I_{\text{flange}}")
+    st.write("Treat the I-beam as three separate rectangles. Calculate the moment of inertia of each piece about the neutral axis, then add them together.")
+
+with st.expander("Web contribution to I"):
+    st.latex(r"I_{\text{web}} = \frac{1}{12} t_w h_w^3")
+    st.write("The web is centered on the neutral axis, so its own centroidal moment of inertia is used directly (the parallel-axis term is zero).")
+
+with st.expander("Flange contribution to I"):
+    st.latex(r"I_{\text{flange}} = \frac{1}{12} b t_f^3 + A_f d^2")
+    st.write(r"Each flange has a small centroidal moment of inertia plus a parallel-axis term. \(A_f\) is the flange area and \(d\) is the distance from the neutral axis to the center of the flange.")
+
+with st.expander("Maximum bending stress"):
+    st.latex(r"\sigma = \frac{M c}{I}")
+    st.write(r"\(M\) is the applied moment, \(c\) (or \(\bar{y}\)) is the distance from the neutral axis to the extreme fiber, and \(I\) is the moment of inertia. This gives the largest normal stress in the beam.")
+
+with st.expander("Strain"):
+    st.latex(r"\varepsilon = \frac{\sigma}{E}")
+    st.write("In the elastic range, strain is stress divided by the modulus of elasticity of the material.")
+
+with st.expander("Allowable stress"):
+    st.latex(r"\sigma_{\text{allow}} = 0.6 F_y")
+    st.write("A common allowable stress for bending in steel design (ASD) is 60% of the yield strength. This builds in a factor of safety.")
+
+with st.expander("Factor of Safety"):
+    st.latex(r"\text{FoS} = \frac{\sigma_{\text{allow}}}{\sigma_{\max}}")
+    st.write("The factor of safety shows how much stronger the beam is than the applied loading. A value greater than 1.0 means the beam is within the allowable limit.")
+How to add it
+Open your GitHub repository and edit app.py.
+Paste the code above at the very bottom of the file.
+Commit the changes.
+After Streamlit redeploys, you’ll have a “Learn the Formulas” section with expanders. Each one shows the formula in proper math notation plus a short explanation.
+
+
+
+
+
